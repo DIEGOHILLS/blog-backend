@@ -8,6 +8,7 @@ import com.diego.blog.domain.dtos.UpdatePostRequestDto;
 import com.diego.blog.domain.entities.Post;
 import com.diego.blog.domain.entities.User;
 import com.diego.blog.mappers.PostMapper;
+import com.diego.blog.security.BlogUserDetails;
 import com.diego.blog.services.PostService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +34,6 @@ public class PostController {
             @RequestParam(required = false) UUID categoryId,
             @RequestParam(required = false) UUID tagId
     ) {
-
         List<Post> posts = postService.getAllPosts(categoryId, tagId);
 
         List<PostDto> postDtos = posts.stream()
@@ -45,15 +45,16 @@ public class PostController {
 
     @GetMapping("/drafts")
     public ResponseEntity<List<PostDto>> getDrafts(
-            @AuthenticationPrincipal User user
+            @AuthenticationPrincipal BlogUserDetails principal
     ) {
-
-        if (user == null) {
+        if (principal == null) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
                     "User must be logged in"
             );
         }
+
+        User user = principal.getUser();
 
         List<Post> draftPosts = postService.getDraftPosts(user);
 
@@ -67,15 +68,16 @@ public class PostController {
     @PostMapping
     public ResponseEntity<PostDto> createPost(
             @Valid @RequestBody CreatePostRequestDto createPostRequestDto,
-            @AuthenticationPrincipal User user
+            @AuthenticationPrincipal BlogUserDetails principal
     ) {
-
-        if (user == null) {
+        if (principal == null) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
                     "User must be logged in to create a post"
             );
         }
+
+        User user = principal.getUser();
 
         CreatePostRequest createPostRequest =
                 postMapper.toCreatePostRequest(createPostRequestDto);
@@ -94,7 +96,6 @@ public class PostController {
             @PathVariable UUID id,
             @Valid @RequestBody UpdatePostRequestDto updatePostRequestDto
     ) {
-
         UpdatePostRequest updatePostRequest =
                 postMapper.toUpdatePostRequest(updatePostRequestDto);
 
@@ -111,7 +112,6 @@ public class PostController {
     public ResponseEntity<PostDto> getPost(
             @PathVariable UUID id
     ) {
-
         Post post = postService.getPost(id);
 
         PostDto postDto = postMapper.toDto(post);
@@ -123,7 +123,6 @@ public class PostController {
     public ResponseEntity<Void> deletePost(
             @PathVariable UUID id
     ) {
-
         postService.deletePost(id);
 
         return ResponseEntity.noContent().build();
