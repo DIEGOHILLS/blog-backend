@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(path = "/api/v1/categories")
+@RequestMapping("/api/v1/categories")
 @RequiredArgsConstructor
 public class CategoryController {
 
@@ -24,8 +24,11 @@ public class CategoryController {
 
     @GetMapping
     public ResponseEntity<List<CategoryDto>> listCategories() {
-        List<CategoryDto> categories = categoryService.listCategories()
-                .stream().map(categoryMapper::toDto)
+
+        List<CategoryDto> categories = categoryService
+                .listCategories()
+                .stream()
+                .map(categoryMapper::toDto)
                 .toList();
 
         return ResponseEntity.ok(categories);
@@ -33,18 +36,23 @@ public class CategoryController {
 
     @PostMapping
     public ResponseEntity<CategoryDto> createCategory(
-            @Valid @RequestBody CreateCategoryRequest createCategoryRequest) {
-        Category categoryToCreate = categoryMapper.toEntity(createCategoryRequest);
-        Category savedCategory = categoryService.createCategory(categoryToCreate);
+            @Valid @RequestBody CreateCategoryRequest request) {
+
+        Category category = categoryMapper.toEntity(request);
+
+        Category savedCategory = categoryService.createCategory(category);
+
         return new ResponseEntity<>(
                 categoryMapper.toDto(savedCategory),
                 HttpStatus.CREATED
         );
     }
 
-    @DeleteMapping(path = "/{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategory(@PathVariable UUID id) {
+
         categoryService.deleteCategory(id);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+
+        return ResponseEntity.noContent().build();
     }
 }
